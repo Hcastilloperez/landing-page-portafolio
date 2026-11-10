@@ -20,7 +20,8 @@ const jetbrains = JetBrains_Mono({
  * META_DOMAIN_VERIFICATION y se inyecta como <meta name="facebook-domain-verification">.
  * Si la variable no existe, el sitio se construye sin la etiqueta.
  */
-const metaDomainVerification = process.env.META_DOMAIN_VERIFICATION?.trim()
+const metaDomainVerification =
+  process.env.META_DOMAIN_VERIFICATION?.trim() || '1q4x43l3a5dbuo2rmz1ydiqzy9lhib'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://hectorcastillo.net'),
