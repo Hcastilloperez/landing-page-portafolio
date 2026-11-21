@@ -1,96 +1,41 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import Image from 'next/image';
-import { ArrowUpRight } from 'lucide-react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
+import { ArrowUpRight, Plus, X } from 'lucide-react';
 import SectionHeader from '@/components/section-header';
+import { projects, type Project } from '@/lib/site';
+import { gsap, ScrollTrigger, useGSAP, releaseGsapPending, MOTION_OK } from '@/lib/gsap';
 
-type Project = {
-  index: string;
-  name: string;
-  category: string;
-  summary: string;
-  points: string[];
-  stack: string[];
-  href: string;
-  image?: string;
-};
+const host = (href: string) => href.replace(/^https?:\/\//, '').replace(/\/$/, '');
 
-const projects: Project[] = [
-  {
-    index: '01',
-    name: 'MediCitas',
-    category: 'SaaS · Healthtech',
-    summary:
-      'Agenda médica en línea para profesionales de la salud independientes. Cada consultorio tiene su página pública y sus propios datos, aislados del resto.',
-    points: [
-      'Reservas 24/7 desde una página pública por consultorio',
-      'Historia clínica digital, exámenes y formulaciones',
-      'Recordatorios por WhatsApp solo con consentimiento del paciente',
-      'Arquitectura multi-tenant con cifrado de extremo a extremo',
-    ],
-    stack: ['React', 'Vite', 'Express', 'PostgreSQL', 'Prisma', 'Tailwind'],
-    href: 'https://medicitas.hectorcastillo.net/',
-  },
-  {
-    index: '02',
-    name: 'BarberControl',
-    category: 'SaaS · Barberías',
-    summary:
-      'Gestión completa para barberías: clientes, barberos, reservas y KPIs en un solo panel pensado para el día a día del negocio.',
-    points: [
-      'Agenda de reservas por barbero',
-      'Base de clientes e historial de visitas',
-      'KPIs de la operación en tiempo real',
-      'Cobros con Stripe',
-    ],
-    stack: ['React', 'Node.js', 'PostgreSQL', 'Stripe'],
-    href: 'https://barbercontrol.hectorcastillo.net/',
-    image: '/barber-control.png',
-  },
-  {
-    index: '03',
-    name: 'Soter',
-    category: 'Enterprise · Seguridad',
-    summary:
-      'Plataforma de seguridad empresarial con análisis de riesgos y un agente de IA integrado que ayuda a interpretarlos.',
-    points: [
-      'Análisis y seguimiento de riesgos',
-      'Agente de IA integrado al flujo de trabajo',
-      'Pensada para equipos de seguridad corporativa',
-    ],
-    stack: ['Next.js', 'AI SDK', 'PostgreSQL', 'TypeScript'],
-    href: 'https://soter.hectorcastillo.net',
-    image: '/soter.png',
-  },
-];
-
-function BrowserFrame({ project }: { project: Project }) {
+function Screen({ project, featured }: { project: Project; featured: boolean }) {
   return (
-    <div className="rounded-lg border border-ink/15 bg-panel overflow-hidden shadow-[0_40px_90px_-40px_rgba(0,0,0,0.9)]">
-      <div className="flex items-center gap-3 px-3.5 py-2.5 border-b border-ink/10">
-        <span className="flex gap-1.5" aria-hidden="true">
-          <i className="w-2.5 h-2.5 rounded-full bg-ink/15" />
-          <i className="w-2.5 h-2.5 rounded-full bg-ink/15" />
-          <i className="w-2.5 h-2.5 rounded-full bg-ink/15" />
+    <div className="relative h-full min-h-40 overflow-hidden rounded-t-lg border border-b-0 border-ink/10 bg-paper">
+      <div className="flex items-center gap-2 px-3 py-2 border-b border-ink/10">
+        <span className="flex gap-1" aria-hidden="true">
+          <i className="w-2 h-2 rounded-full bg-ink/15" />
+          <i className="w-2 h-2 rounded-full bg-ink/15" />
+          <i className="w-2 h-2 rounded-full bg-ink/15" />
         </span>
-        <span className="flex-1 truncate rounded bg-ink/[0.06] px-3 py-1 font-mono text-[11px] text-soft" aria-hidden="true">
-          {project.href.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+        <span className="truncate font-mono text-[10px] text-soft" aria-hidden="true">
+          {host(project.href)}
         </span>
       </div>
-
-      <div className="relative aspect-[16/10] overflow-hidden bg-paper">
+      <div className="absolute inset-x-0 bottom-0 top-[33px] overflow-hidden">
+        <div data-parallax className="absolute inset-0 scale-[1.08]">
         {project.image ? (
           <Image
             src={project.image}
             alt={`Captura de ${project.name}`}
             fill
-            sizes="(min-width: 1024px) 560px, 100vw"
-            className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.025]"
+            sizes={featured ? '(min-width: 1024px) 720px, 100vw' : '(min-width: 1024px) 380px, 100vw'}
+            className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.03]"
           />
         ) : (
           <MediCitasScreen />
         )}
+        </div>
       </div>
     </div>
   );
@@ -114,14 +59,10 @@ function MediCitasScreen() {
       <div className="border-r border-ink/10 p-3 md:p-4 flex flex-col gap-1.5">
         <p className="font-mono text-[10px] text-soft uppercase mb-1">Consultorio</p>
         {['Agenda', 'Pacientes', 'Historias', 'Recordatorios', 'Ajustes'].map((item, i) => (
-          <div key={item} className={`rounded px-2.5 py-1.5 ${i === 0 ? 'bg-signal/15 text-signal' : 'text-soft'}`}>
+          <div key={item} className={`rounded px-2.5 py-1.5 truncate ${i === 0 ? 'bg-signal/15 text-signal' : 'text-soft'}`}>
             {item}
           </div>
         ))}
-        <div className="mt-auto rounded border border-ink/10 p-2 text-soft">
-          <p className="font-mono text-[9px] uppercase">WhatsApp</p>
-          <p className="text-ink mt-0.5">Recordatorios activos</p>
-        </div>
       </div>
 
       <div className="p-3 md:p-4 flex flex-col gap-3 min-w-0">
@@ -174,95 +115,251 @@ function MediCitasScreen() {
   );
 }
 
+function trackPointer(e: PointerEvent<HTMLElement>) {
+  const rect = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+  e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+}
+
+const TILT = 4; // grados máximos de inclinación
+
 export default function Work() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(MOTION_OK, () => {
+        const q = gsap.utils.selector(sectionRef);
+        const cards = q<HTMLElement>('[data-bento]');
+
+        // Entrada: las tarjetas que entran juntas al viewport se animan en cascada.
+        gsap.set(cards, { autoAlpha: 0, y: 48, scale: 0.97 });
+        ScrollTrigger.batch(cards, {
+          start: 'top 88%',
+          once: true,
+          onEnter: (batch) =>
+            gsap.to(batch, {
+              autoAlpha: 1,
+              y: 0,
+              scale: 1,
+              duration: 0.9,
+              ease: 'power3.out',
+              stagger: 0.12,
+              overwrite: 'auto',
+            }),
+        });
+
+        // Parallax de la captura dentro de su marco mientras se hace scroll.
+        q<HTMLElement>('[data-parallax]').forEach((el) => {
+          gsap.fromTo(
+            el,
+            { yPercent: -4 },
+            {
+              yPercent: 4,
+              ease: 'none',
+              scrollTrigger: { trigger: el.closest('[data-bento]'), start: 'top bottom', end: 'bottom top', scrub: 0.6 },
+            },
+          );
+        });
+
+        releaseGsapPending();
+
+        // Inclinación 3D siguiendo el puntero (solo con ratón).
+        if (!window.matchMedia('(pointer: fine)').matches) return;
+        const cleanups = cards.map((card) => {
+          gsap.set(card, { transformPerspective: 1000 });
+          const rotX = gsap.quickTo(card, 'rotationX', { duration: 0.5, ease: 'power3' });
+          const rotY = gsap.quickTo(card, 'rotationY', { duration: 0.5, ease: 'power3' });
+          const onMove = (e: globalThis.PointerEvent) => {
+            const r = card.getBoundingClientRect();
+            rotY(((e.clientX - r.left) / r.width - 0.5) * TILT * 2);
+            rotX(-((e.clientY - r.top) / r.height - 0.5) * TILT * 2);
+          };
+          const onLeave = () => {
+            rotX(0);
+            rotY(0);
+          };
+          card.addEventListener('pointermove', onMove);
+          card.addEventListener('pointerleave', onLeave);
+          return () => {
+            card.removeEventListener('pointermove', onMove);
+            card.removeEventListener('pointerleave', onLeave);
+          };
+        });
+        return () => cleanups.forEach((fn) => fn());
+      });
+
+      releaseGsapPending();
+      return () => mm.revert();
+    },
+    { scope: sectionRef },
+  );
+
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [selected, setSelected] = useState<Project | null>(null);
+
+  const triggerRef = useRef<HTMLElement | null>(null);
+
+  // Se abre tras renderizar el contenido para que el foco caiga en el botón Cerrar.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (selected && dialog && !dialog.open) dialog.showModal();
+  }, [selected]);
+
+  const openDetail = (project: Project, trigger: HTMLElement) => {
+    triggerRef.current = trigger;
+    setSelected(project);
+  };
+
   return (
-    <section id="work" className="py-24 md:py-32" aria-labelledby="work-title">
+    <section ref={sectionRef} id="work" className="py-16 md:py-20" aria-labelledby="work-title">
       <div className="max-w-6xl mx-auto px-4">
-        <SectionHeader index="01" label="Trabajo" />
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.5 }}
-          className="grid lg:grid-cols-12 gap-6 mb-20 md:mb-28"
-        >
-          <h2
-            id="work-title"
-            className="lg:col-span-7 text-4xl md:text-6xl font-semibold tracking-[-0.04em] leading-[1.02]"
-          >
-            Tres productos, todos en línea ahora mismo.
-          </h2>
-          <p className="lg:col-span-4 lg:col-start-9 text-soft leading-relaxed self-end">
-            Los diseñé, los construí y los opero yo. Puedes abrirlos y probarlos: así es como trabajo
-            cuando el producto es mío y cuando es tuyo.
-          </p>
-        </motion.div>
+        <SectionHeader
+          id="work-title"
+          index="01"
+          label="Trabajo"
+          title="Tres productos, todos en línea ahora mismo."
+          intro="Los diseñé, los construí y los opero yo. Puedes abrirlos y probarlos."
+        />
 
-        <div className="space-y-24 md:space-y-36">
-          {projects.map((project, i) => (
-            <motion.article
-              key={project.name}
-              initial={{ opacity: 0, y: 28 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-80px' }}
-              transition={{ duration: 0.6 }}
-              className="group grid lg:grid-cols-12 gap-8 lg:gap-14 items-center"
-              aria-labelledby={`project-${project.index}`}
-            >
-              <div className={`lg:col-span-7 ${i % 2 === 1 ? 'lg:order-2' : ''}`}>
-                <a
-                  href={project.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-signal rounded-lg"
-                  aria-label={`Abrir ${project.name} (se abre en nueva pestaña)`}
-                  tabIndex={-1}
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 lg:auto-rows-[minmax(19rem,auto)] gap-4">
+          {projects.map((project, i) => {
+            const featured = i === 0;
+            return (
+              <article
+                key={project.name}
+                onPointerMove={trackPointer}
+                data-gsap
+                data-bento
+                data-tilt
+                className={`group card spotlight flex flex-col overflow-hidden ${
+                  featured ? 'md:col-span-2 lg:row-span-2' : ''
+                }`}
+                aria-labelledby={`project-${project.index}`}
+              >
+                <div className={`p-5 ${featured ? 'md:p-7' : ''}`}>
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      <p className="font-mono text-[11px] text-soft mb-2">
+                        <span className="text-signal">{project.index}</span> / {project.category}
+                      </p>
+                      <h3
+                        id={`project-${project.index}`}
+                        className={`font-semibold tracking-[-0.035em] ${featured ? 'text-3xl md:text-4xl' : 'text-2xl'}`}
+                      >
+                        {project.name}
+                      </h3>
+                    </div>
+                    <a
+                      href={project.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 grid place-items-center w-9 h-9 rounded-full border border-ink/15 text-soft hover:text-paper hover:bg-signal hover:border-signal transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                      aria-label={`Abrir ${project.name} (se abre en nueva pestaña)`}
+                    >
+                      <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+                    </a>
+                  </div>
+
+                  <p className={`mt-3 text-soft leading-relaxed ${featured ? 'max-w-xl' : 'text-sm'}`}>
+                    {project.summary}
+                  </p>
+
+                  <div className="mt-4 flex flex-wrap items-center gap-1.5">
+                    {(featured ? project.stack : project.stack.slice(0, 3)).map((tech) => (
+                      <span key={tech} className="chip">
+                        {tech}
+                      </span>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={(e) => openDetail(project, e.currentTarget)}
+                      aria-label={`Ver detalles de ${project.name}`}
+                      className="chip !py-1 !text-ink hover:!border-signal hover:!text-signal transition-colors gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                      aria-haspopup="dialog"
+                    >
+                      <Plus className="w-3 h-3" aria-hidden="true" />
+                      Detalles
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  className={`mt-auto px-5 ${featured ? 'md:px-7 h-56 sm:h-72 lg:h-auto lg:flex-1' : 'h-44 lg:h-auto lg:flex-1 lg:min-h-36'}`}
                 >
-                  <BrowserFrame project={project} />
-                </a>
-              </div>
-
-              <div className={`lg:col-span-5 ${i % 2 === 1 ? 'lg:order-1' : ''}`}>
-                <p className="font-mono text-xs text-soft mb-4">
-                  <span className="text-signal">{project.index}</span> / {project.category}
-                </p>
-                <h3 id={`project-${project.index}`} className="text-4xl md:text-5xl font-semibold tracking-[-0.04em] mb-5">
-                  {project.name}
-                </h3>
-                <p className="text-soft leading-relaxed mb-6">{project.summary}</p>
-
-                <ul className="space-y-2.5 mb-7 text-sm">
-                  {project.points.map((point) => (
-                    <li key={point} className="flex gap-3">
-                      <span className="mt-[0.55em] w-1.5 h-px bg-signal shrink-0 scale-x-[2.5] origin-left" aria-hidden="true" />
-                      <span className="pl-1.5">{point}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                <ul className="flex flex-wrap gap-1.5 mb-8" aria-label={`Tecnologías de ${project.name}`}>
-                  {project.stack.map((tech) => (
-                    <li key={tech} className="font-mono text-[11px] text-soft border border-ink/15 rounded px-2 py-1">
-                      {tech}
-                    </li>
-                  ))}
-                </ul>
-
-                <a
-                  href={project.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-editorial-text"
-                  aria-label={`Abrir ${project.name} (se abre en nueva pestaña)`}
-                >
-                  Abrir {project.name}
-                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                </a>
-              </div>
-            </motion.article>
-          ))}
+                  <Screen project={project} featured={featured} />
+                </div>
+              </article>
+            );
+          })}
         </div>
       </div>
+
+      <dialog
+        ref={dialogRef}
+        className="sheet"
+        aria-labelledby="project-dialog-title"
+        onClick={(e) => e.target === e.currentTarget && dialogRef.current?.close()}
+        onClose={() => {
+          setSelected(null);
+          triggerRef.current?.focus();
+        }}
+      >
+        {selected && (
+          <div className="p-6 md:p-8">
+            <div className="flex items-start justify-between gap-4 mb-5">
+              <div>
+                <p className="font-mono text-[11px] text-soft mb-2">
+                  <span className="text-signal">{selected.index}</span> / {selected.category}
+                </p>
+                <h3 id="project-dialog-title" className="text-3xl font-semibold tracking-[-0.035em]">
+                  {selected.name}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => dialogRef.current?.close()}
+                autoFocus
+                className="grid place-items-center w-9 h-9 rounded-full border border-ink/15 hover:bg-ink/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+                aria-label="Cerrar"
+              >
+                <X className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            <p className="text-soft leading-relaxed mb-5">{selected.summary}</p>
+
+            <ul className="space-y-2.5 mb-6 text-sm">
+              {selected.points.map((point) => (
+                <li key={point} className="flex gap-3">
+                  <span className="mt-[0.6em] w-3 h-px bg-signal shrink-0" aria-hidden="true" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+
+            <ul className="flex flex-wrap gap-1.5 mb-7" aria-label={`Tecnologías de ${selected.name}`}>
+              {selected.stack.map((tech) => (
+                <li key={tech} className="chip">
+                  {tech}
+                </li>
+              ))}
+            </ul>
+
+            <a
+              href={selected.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-editorial btn-editorial-accent !rounded-full"
+            >
+              Abrir {selected.name}
+              <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+          </div>
+        )}
+      </dialog>
     </section>
   );
 }

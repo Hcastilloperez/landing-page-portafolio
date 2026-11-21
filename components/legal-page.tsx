@@ -42,7 +42,7 @@ export default function LegalPage({ title, subtitle, children }: LegalPageProps)
 
           <div className="legal-prose mt-12">{children}</div>
 
-          <aside className="mt-16 border border-ink/20 bg-panel p-6 md:p-8">
+          <aside className="mt-16 card p-6 md:p-8">
             <h2 className="font-display text-2xl mb-4">Contacto del responsable</h2>
             <address className="not-italic text-sm leading-relaxed text-soft space-y-1.5">
               <p className="text-ink font-medium">{site.name}</p>

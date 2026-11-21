@@ -1,3 +1,4 @@
+import Script from 'next/script'
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { Geist, JetBrains_Mono } from 'next/font/google'
@@ -110,7 +111,15 @@ export default function RootLayout({
     <html
       lang="es"
       className={`${geist.variable} ${jetbrains.variable}`}
+      suppressHydrationWarning
     >
+      <head>
+        {/* Oculta (solo visualmente) lo que GSAP va a animar hasta que fije sus estados iniciales.
+            Sin JS o con movimiento reducido no se añade; el timeout es una red de seguridad. */}
+        <Script id="gsap-pending" strategy="beforeInteractive">
+          {"if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var d=document.documentElement;d.classList.add('gsap-pending');setTimeout(function(){d.classList.remove('gsap-pending')},3000)}"}
+        </Script>
+      </head>
       <body className="font-sans bg-paper text-ink">
         <a
           href="#main-content"

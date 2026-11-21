@@ -197,7 +197,7 @@ em {
 
 .legal-prose p,
 .legal-prose li {
-  color: var(--ink-soft);
+  color: var(--soft);
   font-size: 0.95rem;
   line-height: 1.8;
 }
@@ -238,5 +238,125 @@ em {
 }
 
 .legal-prose a:hover {
-  color: var(--accent);
+  color: var(--signal);
+}
+
+/* ---------- Motion (CSS only, contenido visible sin JS) ---------- */
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise {
+    animation: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0s);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+
+/* ---------- Bento / spotlight ---------- */
+
+.card {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(235, 234, 227, 0.03), transparent 40%), var(--panel);
+  transition: border-color 0.25s ease;
+}
+
+.card:hover {
+  border-color: rgba(235, 234, 227, 0.22);
+}
+
+.spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 0%),
+    rgba(255, 91, 31, 0.12),
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.spotlight:hover::before {
+  opacity: 1;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--soft);
+}
+
+.hero-glow {
+  background:
+    radial-gradient(600px 300px at 80% 10%, rgba(255, 91, 31, 0.14), transparent 70%),
+    radial-gradient(500px 260px at 10% 90%, rgba(235, 234, 227, 0.05), transparent 70%);
+}
+
+dialog.sheet {
+  margin: auto;
+  max-width: min(640px, calc(100vw - 2rem));
+  width: 100%;
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--ink);
+}
+
+dialog.sheet::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog.sheet[open] {
+    animation: rise 0.25s ease both;
+  }
+}
+
+/* ---------- GSAP ---------- */
+
+.gsap-pending [data-gsap] {
+  visibility: hidden;
+}
+
+[data-tilt] {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* ---------- Foco visible ---------- */
+
+/* Anillo de foco consistente para todo lo que no define el suyo (botones, enlaces de texto). */
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
 }

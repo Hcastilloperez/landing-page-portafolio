@@ -1,20 +1,13 @@
-'use client';
-
-import { motion } from 'framer-motion';
 import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
-import { site } from '@/lib/site';
+import { projects, site } from '@/lib/site';
+import HeroMotion from '@/components/hero-motion';
 
-const live = [
-  { name: 'MediCitas', kind: 'Agenda médica', host: 'medicitas.hectorcastillo.net', href: 'https://medicitas.hectorcastillo.net/' },
-  { name: 'BarberControl', kind: 'Gestión de barberías', host: 'barbercontrol.hectorcastillo.net', href: 'https://barbercontrol.hectorcastillo.net/' },
-  { name: 'Soter', kind: 'Seguridad empresarial', host: 'soter.hectorcastillo.net', href: 'https://soter.hectorcastillo.net' },
+const stats = [
+  { prefix: '', value: projects.length, unit: 'SaaS', label: 'en producción ahora mismo' },
+  { prefix: '', value: 15, unit: 's', label: 'despliegue completo a mi servidor' },
+  { prefix: '', value: 512, unit: 'MiB', label: 'de RAM sirven esta página' },
+  { prefix: '<', value: 24, unit: 'h', label: 'para responder tu mensaje' },
 ];
-
-const fade = (delay: number) => ({
-  initial: { opacity: 0, y: 14 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.5, delay },
-});
 
 function CircuitTrace() {
   return (
@@ -33,18 +26,11 @@ function CircuitTrace() {
         </linearGradient>
       </defs>
       <g stroke="url(#trace-fade)" strokeWidth="1.25" strokeLinecap="square">
-        <path d="M0 120 H260 L320 180 H560 L620 120 H800" />
+        <path data-trace d="M0 120 H260 L320 180 H560 L620 120 H800" />
         <path d="M120 260 H340 L400 320 H640 L700 260 H800" className="trace-run" />
-        <path d="M0 420 H200 L260 360 H480 L540 420 H800" />
-        <path d="M300 0 V70 L360 130 V240" />
+        <path data-trace d="M0 420 H200 L260 360 H480 L540 420 H800" />
+        <path data-trace d="M300 0 V70 L360 130 V240" />
         <path d="M600 600 V500 L660 440 V330" className="trace-run" />
-      </g>
-      <g fill="#ff5b1f">
-        <circle cx="320" cy="180" r="2.5" />
-        <circle cx="620" cy="120" r="2.5" />
-        <circle cx="400" cy="320" r="2.5" />
-        <circle cx="260" cy="360" r="2.5" />
-        <circle cx="660" cy="330" r="2.5" />
       </g>
     </svg>
   );
@@ -52,89 +38,86 @@ function CircuitTrace() {
 
 export default function Hero() {
   return (
-    <section className="relative pt-14 overflow-hidden" aria-labelledby="hero-title">
-      <div className="grid-bg absolute inset-0 pointer-events-none" aria-hidden="true" />
-      <CircuitTrace />
+    <section className="relative overflow-hidden" aria-labelledby="hero-title">
+      <HeroMotion>
+        <div data-hero="glow" className="hero-glow absolute -inset-20 pointer-events-none" aria-hidden="true" />
+        <div className="grid-bg absolute inset-0 pointer-events-none" aria-hidden="true" />
+        <CircuitTrace />
 
-      <div className="relative max-w-6xl mx-auto px-4 pt-16 md:pt-24 pb-20 md:pb-32">
-        <motion.p {...fade(0.05)} className="flex items-center gap-2.5 font-mono text-xs text-soft mb-8">
-          <span className="relative flex w-2 h-2" aria-hidden="true">
-            <span className="absolute inset-0 rounded-full bg-signal opacity-60 motion-safe:animate-ping" />
-            <span className="relative w-2 h-2 rounded-full bg-signal" />
-          </span>
-          Disponible para proyectos · {site.location}
-        </motion.p>
-
-        <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 items-end">
-          <div className="lg:col-span-7">
-            <motion.h1
-              id="hero-title"
-              {...fade(0.12)}
-              className="text-[clamp(2.5rem,6vw,5rem)] font-semibold leading-[0.98] tracking-[-0.045em]"
-            >
-              Software que se queda
-              <br />
-              en <span className="text-signal">producción</span>
-              <span className="caret ml-1" aria-hidden="true" />
-            </motion.h1>
-
-            <motion.p {...fade(0.22)} className="mt-8 max-w-xl text-lg text-soft leading-relaxed">
-              Soy Héctor, ingeniero de sistemas y desarrollador full stack. Diseño, programo y opero mis
-              propios SaaS —y construyo los tuyos— con el mismo cuidado: agendas médicas, gestión de
-              negocios, agentes de IA y plataformas a medida.
-            </motion.p>
-
-            <motion.div {...fade(0.3)} className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
-              <a href="#work" className="btn-editorial btn-editorial-accent">
-                Ver lo que he construido
-                <ArrowDownRight className="w-4 h-4" aria-hidden="true" />
-              </a>
-              <a href="#contact" className="btn-editorial-text">
-                Cuéntame tu proyecto
-                <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </a>
-            </motion.div>
-          </div>
-
-          <motion.aside {...fade(0.28)} className="lg:col-span-5" aria-label="Productos en producción">
-            <div className="rounded-lg border border-ink/15 bg-panel overflow-hidden shadow-[0_30px_80px_-30px_rgba(0,0,0,0.8)]">
-              <div className="flex items-center gap-2 px-4 py-2.5 border-b border-ink/10 font-mono text-[11px] text-soft">
-                <span className="flex gap-1.5" aria-hidden="true">
-                  <i className="w-2.5 h-2.5 rounded-full bg-ink/15" />
-                  <i className="w-2.5 h-2.5 rounded-full bg-ink/15" />
-                  <i className="w-2.5 h-2.5 rounded-full bg-ink/15" />
+        <div className="relative max-w-6xl mx-auto px-4 pt-28 md:pt-36 pb-14 md:pb-20">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-8 items-end">
+            <div className="lg:col-span-7">
+              <p
+                data-gsap
+                data-hero="badge"
+                className="inline-flex items-center gap-2.5 rounded-full border border-ink/15 bg-panel/60 px-3 py-1 font-mono text-[11px] text-soft mb-6"
+              >
+                <span className="relative flex w-2 h-2" aria-hidden="true">
+                  <span className="absolute inset-0 rounded-full bg-[#4ade80] opacity-60 motion-safe:animate-ping" />
+                  <span className="relative w-2 h-2 rounded-full bg-[#4ade80]" />
                 </span>
-                <span className="ml-2">en producción</span>
+                Disponible para proyectos · {site.location}
+              </p>
+
+              {/* El h1 se anima solo con transform: siempre visible, es el LCP. */}
+              <h1
+                id="hero-title"
+                className="text-[clamp(2.5rem,6vw,4.75rem)] font-semibold leading-[0.98] tracking-[-0.045em]"
+              >
+                <span data-hero="line" className="inline-block">
+                  Software que se queda
+                </span>
+                <br />
+                <span data-hero="line" className="inline-block">
+                  en{' '}
+                  <span data-hero="accent" className="text-signal">
+                    producción
+                  </span>
+                  <span data-hero="caret" className="caret ml-1" aria-hidden="true" />
+                </span>
+              </h1>
+
+              <p data-gsap data-hero="copy" className="mt-6 max-w-xl text-lg text-soft leading-relaxed">
+                Soy Héctor, ingeniero de sistemas y desarrollador full stack. Diseño, programo y opero mis
+                propios SaaS —y construyo los tuyos— con el mismo cuidado.
+              </p>
+
+              <div data-hero="cta" className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+                <a data-gsap href="#work" className="btn-editorial btn-editorial-accent !rounded-full">
+                  Ver lo que he construido
+                  <ArrowDownRight className="w-4 h-4" aria-hidden="true" />
+                </a>
+                <a data-gsap href="#contact" className="btn-editorial-text">
+                  Cuéntame tu proyecto
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
               </div>
-              <ul>
-                {live.map((p) => (
-                  <li key={p.name} className="border-b border-ink/10 last:border-0">
-                    <a
-                      href={p.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex items-center justify-between gap-4 px-4 py-4 hover:bg-ink/[0.04] transition-colors focus:outline-none focus-visible:bg-ink/[0.06]"
-                      aria-label={`${p.name}: ${p.kind} (se abre en nueva pestaña)`}
-                    >
-                      <span className="min-w-0">
-                        <span className="flex items-center gap-2.5">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#4ade80]" aria-hidden="true" />
-                          <span className="text-lg font-medium tracking-tight">{p.name}</span>
-                        </span>
-                        <span className="block font-mono text-[11px] text-soft mt-1 truncate">{p.host}</span>
-                      </span>
-                      <ArrowUpRight
-                        className="w-4 h-4 shrink-0 text-soft group-hover:text-signal group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all"
-                        aria-hidden="true"
-                      />
-                    </a>
-                  </li>
-                ))}
-              </ul>
             </div>
-          </motion.aside>
+
+            <dl className="lg:col-span-5 grid grid-cols-2 gap-3" aria-label="En cifras">
+              {stats.map((s) => (
+                <div key={s.label} data-gsap data-hero="stat" className="card p-4 md:p-5">
+                  <dt className="sr-only">{s.label}</dt>
+                  <dd>
+                    <span className="sr-only">
+                      {s.prefix}
+                      {s.value} {s.unit}
+                    </span>
+                    <p className="text-3xl md:text-4xl font-semibold tracking-[-0.04em] tabular-nums" aria-hidden="true">
+                      {s.prefix}
+                      <span data-count={s.value}>{s.value}</span>
+                      <span className="text-signal text-lg md:text-xl ml-1 font-medium">{s.unit}</span>
+                    </p>
+                    <p className="mt-1.5 font-mono text-[11px] leading-snug text-soft" aria-hidden="true">
+                      {s.label}
+                    </p>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
         </div>
-      </div>
+      </HeroMotion>
     </section>
   );
 }
