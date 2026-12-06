@@ -1,13 +1,28 @@
+import Script from 'next/script'
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono } from 'next/font/google'
+import { Geist, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 
-const geistSans = Geist({ variable: '--font-geist-sans', subsets: ['latin'] })
-const geistMono = Geist_Mono({
-  variable: '--font-geist-mono',
+const geist = Geist({
   subsets: ['latin'],
+  variable: '--font-geist',
 })
+
+const jetbrains = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
+  variable: '--font-jetbrains',
+})
+
+/**
+ * Código de verificación de dominio que entrega Meta (Business Manager →
+ * Configuración del dominio → Verificación). Se define en .env.local como
+ * META_DOMAIN_VERIFICATION y se inyecta como <meta name="facebook-domain-verification">.
+ * Si la variable no existe, el sitio se construye sin la etiqueta.
+ */
+const metaDomainVerification =
+  process.env.META_DOMAIN_VERIFICATION?.trim() || '1q4x43l3a5dbuo2rmz1ydiqzy9lhib'
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://hectorcastillo.net'),
@@ -18,7 +33,15 @@ export const metadata: Metadata = {
     default: 'Héctor Castillo | Full Stack Developer & Software Engineer',
     template: '%s | Héctor Castillo',
   },
-  description: 'Desarrollador Full Stack especializado en software a medida, IA y soluciones empresariales. Código con propósito. +5 años de experiencia.',
+  description: 'Desarrollador Full Stack especializado en software a medida, IA y soluciones empresariales. SaaS en producción para salud y barberías.',
+  applicationName: 'Héctor Castillo',
+  category: 'technology',
+  alternates: {
+    canonical: '/',
+  },
+  verification: metaDomainVerification
+    ? { other: { 'facebook-domain-verification': metaDomainVerification } }
+    : undefined,
   keywords: [
     'desarrollador full stack',
     'software a medida',
@@ -33,9 +56,9 @@ export const metadata: Metadata = {
     'empresas',
     'Colombia',
   ],
-  authors: [{ name: 'Héctor Castillo' }],
-  creator: 'Héctor Castillo',
-  publisher: 'Héctor Castillo',
+  authors: [{ name: 'Héctor Rafael Castillo Pérez' }],
+  creator: 'Héctor Rafael Castillo Pérez',
+  publisher: 'Héctor Rafael Castillo Pérez',
   openGraph: {
     type: 'website',
     locale: 'es_CO',
@@ -77,7 +100,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   colorScheme: 'dark',
-  themeColor: '#0f1117',
+  themeColor: '#0c0d0b',
   width: 'device-width',
   initialScale: 1,
 }
@@ -88,11 +111,22 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="es" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body className="font-sans antialiased bg-[#05050a] text-white">
-        <a 
-          href="#main-content" 
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-[#00d48e] focus:text-[#0f1117] focus:rounded-lg focus:font-semibold"
+    <html
+      lang="es"
+      className={`${geist.variable} ${jetbrains.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Oculta (solo visualmente) lo que GSAP va a animar hasta que fije sus estados iniciales.
+            Sin JS o con movimiento reducido no se añade; el timeout es una red de seguridad. */}
+        <Script id="gsap-pending" strategy="beforeInteractive">
+          {"if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var d=document.documentElement;d.classList.add('gsap-pending');setTimeout(function(){d.classList.remove('gsap-pending')},3000)}"}
+        </Script>
+      </head>
+      <body className="font-sans bg-paper text-ink">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-signal focus:text-paper focus:rounded-none focus:font-bold"
         >
           Saltar al contenido principal
         </a>

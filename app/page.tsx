@@ -1,10 +1,8 @@
 import Navigation from '@/components/navigation';
 import Hero from '@/components/hero';
-import About from '@/components/about';
+import Work from '@/components/work';
 import Services from '@/components/services';
-import Process from '@/components/process';
-import Portfolio from '@/components/portfolio';
-import FAQ from '@/components/faq';
+import About from '@/components/about';
 import Contact from '@/components/contact';
 import Footer from '@/components/footer';
 
@@ -12,16 +10,14 @@ export default function Page() {
   return (
     <>
       <Navigation />
-      <main id="main-content" className="bg-[#05050a] text-white">
+      <main id="main-content" className="bg-paper text-ink">
         <Hero />
-        <About />
+        <Work />
         <Services />
-        <Process />
-        <Portfolio />
-        <FAQ />
+        <About />
         <Contact />
       </main>
       <Footer />
     </>
-  )
+  );
 }

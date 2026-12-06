@@ -1,134 +1,128 @@
 'use client';
 
-import { useState, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 
 const navItems = [
-  { label: 'Sobre Mí', href: '#about' },
-  { label: 'Servicios', href: '#services' },
-  { label: 'Proceso', href: '#process' },
-  { label: 'Portafolio', href: '#portfolio' },
-  { label: 'FAQ', href: '#faq' },
-  { label: 'Contacto', href: '#contact' },
+  { label: 'Trabajo', id: 'work' },
+  { label: 'Servicios', id: 'services' },
+  { label: 'Sobre mí', id: 'about' },
+  { label: 'Contacto', id: 'contact' },
 ];
 
 export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
-  const [focusedIndex, setFocusedIndex] = useState<number | null>(null);
+  const [active, setActive] = useState<string | null>(null);
+  const [scrolled, setScrolled] = useState(false);
 
-  const toggleMenu = useCallback(() => setIsOpen(prev => !prev), []);
-  const closeMenu = useCallback(() => setIsOpen(false), []);
+  // Scroll-spy: marca la sección que ocupa la franja central del viewport.
+  useEffect(() => {
+    const sections = navItems
+      .map((item) => document.getElementById(item.id))
+      .filter((el): el is HTMLElement => el !== null);
 
-  const handleKeyDown = useCallback((e: React.KeyboardEvent, index: number) => {
-    if (e.key === 'Escape') {
-      closeMenu();
-    }
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      const nextIndex = (index + 1) % navItems.length;
-      document.getElementById(`nav-item-${nextIndex}`)?.focus();
-    }
-    if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      const prevIndex = (index - 1 + navItems.length) % navItems.length;
-      document.getElementById(`nav-item-${prevIndex}`)?.focus();
-    }
-  }, [closeMenu]);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        }
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    sections.forEach((s) => observer.observe(s));
+
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8);
+      if (window.scrollY < 200) setActive(null);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  const close = () => setIsOpen(false);
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md bg-[#0f1117]/90 border-b border-[#00d48e]/10" role="banner">
-      <nav className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between" role="navigation" aria-label="Navegación principal">
-        <a 
-          href="#" 
-          className="flex items-center gap-1 focus:outline-none focus:ring-2 focus:ring-[#00d48e] rounded-lg"
-          aria-label="Héctor Castillo - Inicio"
+    <header
+      className="fixed top-3 md:top-4 inset-x-0 z-50 px-3"
+      onKeyDown={(e) => e.key === 'Escape' && close()}
+    >
+      <nav
+        aria-label="Navegación principal"
+        className={`mx-auto max-w-3xl flex items-center justify-between gap-3 rounded-full border pl-2 pr-1.5 py-1.5 backdrop-blur-md transition-colors duration-300 ${
+          scrolled || isOpen ? 'bg-panel/85 border-ink/15 shadow-[0_10px_40px_-15px_rgba(0,0,0,0.8)]' : 'bg-paper/40 border-ink/10'
+        }`}
+      >
+        <a
+          href="#"
+          className="flex items-center gap-2.5 font-mono text-sm rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+          aria-label="Héctor Castillo — Inicio"
         >
-          <span className="text-[#00d48e] font-mono text-lg" aria-hidden="true">&lt;</span>
-          <span className="text-2xl font-bold text-[#00d48e]">HC</span>
-          <span className="text-[#00d48e] font-mono text-lg" aria-hidden="true">/&gt;</span>
+          <span className="grid place-items-center w-8 h-8 rounded-full bg-signal text-paper text-xs font-medium" aria-hidden="true">
+            hc
+          </span>
+          <span className="hidden lg:inline text-soft">hector.castillo</span>
         </a>
 
-        <ul className="hidden md:flex items-center gap-8" role="list">
-          {navItems.map((item, index) => (
-            <li key={item.href}>
-              <a
-                id={`nav-item-${index}`}
-                href={item.href}
-                onKeyDown={(e) => handleKeyDown(e, index)}
-                className="relative text-[#a0a8b8] hover:text-white transition-colors group focus:outline-none focus:ring-2 focus:ring-[#00d48e] rounded px-2 py-1"
-                role="listitem"
-              >
-                {item.label}
-                <span 
-                  className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-[#00d48e] to-[#ff6b35] group-hover:w-full transition-all" 
-                  aria-hidden="true"
-                />
-              </a>
-            </li>
-          ))}
-        </ul>
-
-        <a 
-          href="#contact" 
-          className="hidden md:inline-flex px-6 py-2 rounded-full bg-gradient-to-r from-[#00d48e] to-[#00b570] text-[#0f1117] font-semibold hover:shadow-lg hover:shadow-[#00d48e]/40 transition-all focus:outline-none focus:ring-2 focus:ring-[#00d48e] focus:ring-offset-2 focus:ring-offset-[#0f1117]"
-        >
-          Contactar
-        </a>
-
-        <button
-          onClick={toggleMenu}
-          onBlur={() => setFocusedIndex(null)}
-          onFocus={() => setFocusedIndex(-1)}
-          className="md:hidden p-2 hover:bg-white/10 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-[#00d48e]"
-          aria-expanded={isOpen}
-          aria-controls="mobile-menu"
-          aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
-        >
-          {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-        </button>
-      </nav>
-
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            id="mobile-menu"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.2 }}
-            className="md:hidden border-t border-[#00d48e]/10 bg-[#16213e]/50 backdrop-blur-lg"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Menú móvil"
-          >
-            <ul className="px-4 py-4 space-y-3" role="list">
-              {navItems.map((item, index) => (
-                <li key={item.href}>
-                  <a
-                    href={item.href}
-                    onClick={closeMenu}
-                    className="block px-4 py-2 text-[#a0a8b8] hover:text-[#00d48e] hover:bg-[#16213e] rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-[#00d48e]"
-                    role="listitem"
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-              <li>
+        <ul className="hidden md:flex items-center gap-1">
+          {navItems.map((item) => {
+            const isActive = active === item.id;
+            return (
+              <li key={item.id}>
                 <a
-                  href="#contact"
-                  onClick={closeMenu}
-                  className="block px-4 py-2 rounded-lg bg-gradient-to-r from-[#00d48e] to-[#00b570] text-[#0f1117] font-semibold text-center"
-                  role="listitem"
+                  href={`#${item.id}`}
+                  aria-current={isActive ? 'true' : undefined}
+                  className={`block rounded-full px-3.5 py-1.5 font-mono text-xs transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-signal ${
+                    isActive ? 'bg-ink/10 text-ink' : 'text-soft hover:text-ink'
+                  }`}
                 >
-                  Contactar
+                  {item.label}
                 </a>
               </li>
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
+            );
+          })}
+        </ul>
+
+        <div className="flex items-center gap-1">
+          <a href="#contact" className="btn-editorial btn-editorial-accent !rounded-full !py-2 !px-4 !text-xs">
+            Hablemos
+          </a>
+          <button
+            onClick={() => setIsOpen((v) => !v)}
+            className="md:hidden grid place-items-center w-9 h-9 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-signal"
+            aria-expanded={isOpen}
+            aria-controls="mobile-menu"
+            aria-label={isOpen ? 'Cerrar menú' : 'Abrir menú'}
+          >
+            {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </nav>
+
+      {isOpen && (
+        <div
+          id="mobile-menu"
+          className="rise md:hidden mx-auto max-w-3xl mt-2 rounded-2xl border border-ink/15 bg-panel/95 backdrop-blur-md p-2"
+        >
+          <ul>
+            {navItems.map((item) => (
+              <li key={item.id}>
+                <a
+                  href={`#${item.id}`}
+                  onClick={close}
+                  className="block rounded-xl px-4 py-3 text-lg hover:bg-ink/5 hover:text-signal transition-colors"
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </header>
   );
 }

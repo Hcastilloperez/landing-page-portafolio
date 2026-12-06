@@ -1,132 +1,134 @@
-'use client';
+import SectionHeader from '@/components/section-header';
 
-import { motion } from 'framer-motion';
-import { useCallback } from 'react';
-
-const skills = [
-  { name: 'Desarrollo Web', level: 95 },
-  { name: 'Inteligencia Artificial', level: 88 },
-  { name: 'Arquitectura de Sistemas', level: 90 },
-  { name: 'Diseño UX/UI', level: 85 },
+/** Solo tecnologías que aparecen en los proyectos publicados. */
+const stack = [
+  { group: 'Frontend', items: ['React', 'Next.js', 'Vite', 'TypeScript', 'Tailwind'] },
+  { group: 'Backend', items: ['Node.js', 'Express', 'REST'] },
+  { group: 'Datos', items: ['PostgreSQL', 'Prisma'] },
+  { group: 'IA y pagos', items: ['AI SDK', 'Stripe', 'WhatsApp Business'] },
+  { group: 'Infra', items: ['Proxmox', 'PM2', 'Cloudflare', 'Vercel'] },
 ];
 
-const passions = [
-  'Inteligencia Artificial',
-  'Arquitectura de Sistemas',
-  'Diseño Digital',
-  'Seguridad'
+const chain = [
+  { name: 'Cloudflare', note: 'DNS · TLS' },
+  { name: 'Nginx', note: 'proxy' },
+  { name: 'PM2', note: 'procesos' },
+  { name: 'Next.js', note: 'standalone' },
+];
+
+const specs = [
+  ['Host', 'Proxmox VE · LXC'],
+  ['Recursos', '1 vCPU · 512 MiB'],
+  ['Runtime', 'Node.js 20 · pnpm'],
+];
+
+const deploySteps = [
+  ['build', 'pnpm build local (standalone)'],
+  ['pack', '.next/standalone + static + public'],
+  ['scp', 'sube el paquete (~50 MB)'],
+  ['pm2', 'reinicia y verifica'],
 ];
 
 export default function About() {
-  const skillDetails = useCallback((level: number) => {
-    if (level >= 90) return 'Experto';
-    if (level >= 80) return 'Avanzado';
-    if (level >= 70) return 'Intermedio';
-    return 'Básico';
-  }, []);
-
   return (
-    <section 
-      id="about" 
-      className="py-32 relative"
-      aria-labelledby="about-title"
-    >
+    <section id="about" className="py-16 md:py-20 border-t border-ink/10" aria-labelledby="about-title">
       <div className="max-w-6xl mx-auto px-4">
-        <motion.header
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="mb-16"
-        >
-          <div className="flex items-center gap-3 mb-4">
-            <span className="text-[#00d48e] font-mono text-sm" aria-hidden="true">01</span>
-            <div className="h-px w-8 bg-gradient-to-r from-[#00d48e] to-transparent" aria-hidden="true" />
-            <span className="text-[#a0a8b8] text-sm uppercase tracking-widest">Sobre Mí</span>
+        <SectionHeader
+          id="about-title"
+          index="03"
+          label="Sobre mí"
+          title="Ingeniero de sistemas. Del código al servidor."
+        />
+
+        <div className="grid lg:grid-cols-2 gap-4">
+          <div className="reveal card p-6 md:p-7 flex flex-col">
+            <div className="space-y-4 text-soft leading-relaxed">
+              <p>
+                Empecé en seguridad electrónica y consultoría, pero siempre me llamó el desarrollo de
+                software. Hoy combino ambas cosas: plataformas que funcionan, que son seguras y que se
+                ven bien.
+              </p>
+              <p>
+                Trabajo de punta a punta: modelo los datos, escribo la API y la interfaz, y despliego y
+                monitoreo en mi propia infraestructura. Así decido con información real cuando el
+                producto crece.
+              </p>
+            </div>
+            <p className="mt-6 border-l-2 border-signal pl-4 text-lg leading-snug tracking-tight text-ink">
+              La buena arquitectura se siente. La mala se paga después.
+            </p>
+
+            <dl className="mt-auto pt-7 space-y-3">
+              {stack.map((row) => (
+                <div key={row.group} className="grid grid-cols-[5.5rem_1fr] gap-3 items-baseline">
+                  <dt className="font-mono text-[11px] text-signal">{row.group}</dt>
+                  <dd className="flex flex-wrap gap-1.5">
+                    {row.items.map((item) => (
+                      <span key={item} className="chip !text-ink/90">
+                        {item}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <h2 id="about-title" className="text-4xl md:text-5xl font-bold text-white mb-6">
-            Ingeniero de Sistemas & Desarrollador Full Stack
-          </h2>
-          <p className="text-lg text-[#a0a8b8] max-w-2xl leading-relaxed">
-            Con más de 5 años de experiencia, me especializo en crear soluciones web innovadoras que combinan diseño elegante con arquitectura sólida. Mi pasión es transformar ideas en productos digitales que generan impacto real.
-          </p>
-        </motion.header>
 
-        <div className="grid md:grid-cols-2 gap-12 mb-20">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6 }}
-            className="space-y-4"
-          >
-            <p className="text-[#a0a8b8] leading-relaxed">
-              Inicio mi carrera en seguridad electrónica y consultoría, pero siempre sentí la llamada del desarrollo software. Hoy combino ambas pasiones para crear plataformas que no solo son funcionales, sino también seguras y hermosas.
+          <section id="homelab" className="reveal card p-6 md:p-7 flex flex-col" aria-labelledby="homelab-title">
+            <p className="font-mono text-[11px] text-soft mb-2">
+              <span className="text-signal">homelab</span> / infraestructura propia
             </p>
-            <p className="text-[#a0a8b8] leading-relaxed">
-              Cada proyecto es una oportunidad para aprender algo nuevo. Desde sistemas SaaS hasta agentes de IA, he trabajado con startups y empresas establecidas para llevar sus visiones a la realidad.
+            <h3 id="homelab-title" className="text-2xl font-semibold tracking-[-0.03em]">
+              Esta página corre en mi propio servidor.
+            </h3>
+            <p className="mt-2 text-sm text-soft leading-relaxed">
+              Un contenedor pequeño a propósito: me obliga a que el despliegue y el código sean eficientes.
             </p>
-            <p className="text-[#a0a8b8] leading-relaxed">
-              Cuando no estoy codificando, estoy explorando nuevas tecnologías, contribuyendo a proyectos open source o disfrutando del aire libre. Creo que el equilibrio entre trabajo y vida es clave para la creatividad sostenida.
-            </p>
-          </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6 }}
-            className="space-y-6"
-            aria-label="Habilidades técnicas"
-          >
-            {skills.map((skill, index) => (
-              <div key={skill.name} className="space-y-2">
-                <div className="flex justify-between items-center">
-                  <span className="text-white font-medium">{skill.name}</span>
-                  <span className="text-[#00d48e] text-sm font-mono" aria-label={`${skill.name}: ${skill.level}% - ${skillDetails(skill.level)}`}>
-                    {skill.level}%
+            <ol className="mt-5 flex flex-wrap items-center gap-1.5" aria-label="Ruta de una petición">
+              {chain.map((node, i) => (
+                <li key={node.name} className="flex items-center gap-1.5">
+                  <span className="rounded-lg border border-ink/10 bg-paper px-3 py-1.5">
+                    <span className="block text-sm font-medium leading-tight">{node.name}</span>
+                    <span className="block font-mono text-[10px] text-soft">{node.note}</span>
                   </span>
-                </div>
-                <div 
-                  className="h-1.5 bg-[#16213e] rounded-full overflow-hidden" 
-                  role="progressbar" 
-                  aria-valuenow={skill.level} 
-                  aria-valuemin={0} 
-                  aria-valuemax={100}
-                  aria-label={`${skill.name}: ${skill.level}%`}
-                >
-                  <motion.div
-                    initial={{ width: 0 }}
-                    whileInView={{ width: `${skill.level}%` }}
-                    transition={{ duration: 1, delay: index * 0.1 }}
-                    className="h-full bg-gradient-to-r from-[#00d48e] to-[#ff6b35] rounded-full"
-                  />
-                </div>
-              </div>
-            ))}
-          </motion.div>
-        </div>
+                  {i < chain.length - 1 && (
+                    <span className="text-signal font-mono text-xs" aria-hidden="true">
+                      →
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-        >
-          <h3 className="sr-only">Áreas de especialización</h3>
-          <ul className="flex flex-wrap gap-3" role="list" aria-label="Áreas de especialización">
-            {passions.map((passion, index) => (
-              <motion.li
-                key={passion}
-                initial={{ opacity: 0 }}
-                whileInView={{ opacity: 1 }}
-                transition={{ duration: 0.4, delay: index * 0.05 }}
-              >
-                <span 
-                  className="px-4 py-2 rounded-full border border-[#00d48e]/30 bg-[#00d48e]/5 text-[#a0a8b8] text-sm hover:border-[#00d48e]/60 hover:bg-[#00d48e]/15 transition-all"
-                >
-                  {passion}
-                </span>
-              </motion.li>
-            ))}
-          </ul>
-        </motion.div>
+            <dl className="mt-4 grid grid-cols-3 gap-2">
+              {specs.map(([k, v]) => (
+                <div key={k} className="rounded-lg border border-ink/10 px-3 py-2">
+                  <dt className="font-mono text-[10px] text-soft uppercase">{k}</dt>
+                  <dd className="text-xs mt-0.5">{v}</dd>
+                </div>
+              ))}
+            </dl>
+
+            <div className="mt-4 rounded-lg border border-ink/10 bg-paper overflow-hidden flex-1">
+              <div className="px-4 py-2 border-b border-ink/10 font-mono text-[11px] text-soft">deploy.ps1</div>
+              <div className="p-4 font-mono text-xs leading-relaxed">
+                <p className="text-soft mb-2">
+                  <span className="text-signal">$</span> .\deploy.ps1
+                </p>
+                <ul className="space-y-1.5">
+                  {deploySteps.map(([step, text]) => (
+                    <li key={step} className="flex gap-3">
+                      <span className="text-signal w-9 shrink-0">{step}</span>
+                      <span className="text-ink/90">{text}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-3 text-[#4ade80]">✓ listo en ~15 s · antes ~10 min compilando en el servidor</p>
+              </div>
+            </div>
+          </section>
+        </div>
       </div>
     </section>
   );

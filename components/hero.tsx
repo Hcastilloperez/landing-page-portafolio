@@ -1,110 +1,123 @@
-'use client';
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
+import { projects, site } from '@/lib/site';
+import HeroMotion from '@/components/hero-motion';
 
-import { motion } from 'framer-motion';
-import { ArrowRight, Zap } from 'lucide-react';
+const stats = [
+  { prefix: '', value: projects.length, unit: 'SaaS', label: 'en producción ahora mismo' },
+  { prefix: '', value: 15, unit: 's', label: 'despliegue completo a mi servidor' },
+  { prefix: '', value: 512, unit: 'MiB', label: 'de RAM sirven esta página' },
+  { prefix: '<', value: 24, unit: 'h', label: 'para responder tu mensaje' },
+];
+
+function CircuitTrace() {
+  return (
+    <svg
+      className="absolute right-0 top-0 h-full w-[60%] pointer-events-none hidden md:block opacity-40 [mask-image:linear-gradient(to_right,transparent,#000_45%)]"
+      viewBox="0 0 800 600"
+      fill="none"
+      preserveAspectRatio="xMaxYMin slice"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="trace-fade" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#ff5b1f" stopOpacity="0" />
+          <stop offset="0.5" stopColor="#ff5b1f" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#ff5b1f" stopOpacity="0.15" />
+        </linearGradient>
+      </defs>
+      <g stroke="url(#trace-fade)" strokeWidth="1.25" strokeLinecap="square">
+        <path data-trace d="M0 120 H260 L320 180 H560 L620 120 H800" />
+        <path d="M120 260 H340 L400 320 H640 L700 260 H800" className="trace-run" />
+        <path data-trace d="M0 420 H200 L260 360 H480 L540 420 H800" />
+        <path data-trace d="M300 0 V70 L360 130 V240" />
+        <path d="M600 600 V500 L660 440 V330" className="trace-run" />
+      </g>
+    </svg>
+  );
+}
 
 export default function Hero() {
   return (
-    <section 
-      className="min-h-screen flex items-center justify-center relative overflow-hidden bg-gradient-to-br from-[#0f1117] via-[#16213e] to-[#1a1a2e] pt-20"
-      aria-labelledby="hero-title"
-    >
-      <div className="absolute inset-0 opacity-30" aria-hidden="true">
-        <div 
-          className="absolute inset-0" 
-          style={{
-            backgroundImage: 'linear-gradient(rgba(0, 212, 142, 0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 212, 142, 0.03) 1px, transparent 1px)',
-            backgroundSize: '80px 80px'
-          }} 
-        />
-      </div>
+    <section className="relative overflow-hidden" aria-labelledby="hero-title">
+      <HeroMotion>
+        <div data-hero="glow" className="hero-glow absolute -inset-20 pointer-events-none" aria-hidden="true" />
+        <div className="grid-bg absolute inset-0 pointer-events-none" aria-hidden="true" />
+        <CircuitTrace />
 
-      <motion.div
-        className="absolute top-20 right-40 w-96 h-96 rounded-full blur-3xl opacity-15"
-        style={{ background: 'radial-gradient(circle, #00d48e 0%, transparent 70%)' }}
-        animate={{ y: [0, 30, 0] }}
-        transition={{ duration: 8, repeat: Infinity }}
-        aria-hidden="true"
-      />
-      <motion.div
-        className="absolute bottom-20 left-40 w-80 h-80 rounded-full blur-3xl opacity-15"
-        style={{ background: 'radial-gradient(circle, #ff6b35 0%, transparent 70%)' }}
-        animate={{ y: [0, -30, 0] }}
-        transition={{ duration: 8, repeat: Infinity, delay: 1 }}
-        aria-hidden="true"
-      />
+        <div className="relative max-w-6xl mx-auto px-4 pt-28 md:pt-36 pb-14 md:pb-20">
+          <div className="grid lg:grid-cols-12 gap-10 lg:gap-8 items-end">
+            <div className="lg:col-span-7">
+              <p
+                data-gsap
+                data-hero="badge"
+                className="inline-flex items-center gap-2.5 rounded-full border border-ink/15 bg-panel/60 px-3 py-1 font-mono text-[11px] text-soft mb-6"
+              >
+                <span className="relative flex w-2 h-2" aria-hidden="true">
+                  <span className="absolute inset-0 rounded-full bg-[#4ade80] opacity-60 motion-safe:animate-ping" />
+                  <span className="relative w-2 h-2 rounded-full bg-[#4ade80]" />
+                </span>
+                Disponible para proyectos · {site.location}
+              </p>
 
-      <div className="relative z-10 text-center max-w-3xl px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#00d48e]/40 bg-[#00d48e]/10 mb-6"
-          role="status"
-          aria-label="Estado: Disponible para trabajar"
-        >
-          <div className="w-2 h-2 rounded-full bg-[#00d48e] animate-pulse" aria-hidden="true" />
-          <span className="text-sm text-[#00d48e] font-medium">Disponible para trabajar</span>
-        </motion.div>
+              {/* El h1 se anima solo con transform: siempre visible, es el LCP. */}
+              <h1
+                id="hero-title"
+                className="text-[clamp(2.5rem,6vw,4.75rem)] font-semibold leading-[0.98] tracking-[-0.045em]"
+              >
+                <span data-hero="line" className="inline-block">
+                  Software que se queda
+                </span>
+                <br />
+                <span data-hero="line" className="inline-block">
+                  en{' '}
+                  <span data-hero="accent" className="text-signal">
+                    producción
+                  </span>
+                  <span data-hero="caret" className="caret ml-1" aria-hidden="true" />
+                </span>
+              </h1>
 
-        <motion.h1
-          id="hero-title"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-          className="text-5xl md:text-7xl font-bold mb-6 leading-tight"
-        >
-          <span className="text-[#00d48e]">Código</span>
-          <span className="block text-white">con propósito</span>
-        </motion.h1>
+              <p data-gsap data-hero="copy" className="mt-6 max-w-xl text-lg text-soft leading-relaxed">
+                Soy Héctor, ingeniero de sistemas y desarrollador full stack. Diseño, programo y opero mis
+                propios SaaS —y construyo los tuyos— con el mismo cuidado.
+              </p>
 
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.4 }}
-          className="text-lg text-[#c8c8d8] mb-8 leading-relaxed max-w-2xl mx-auto"
-        >
-          Creo productos digitales que combinan inteligencia artificial, diseño elegante y experiencias inmersivas. Desde aplicaciones SaaS hasta soluciones empresariales.
-        </motion.p>
+              <div data-hero="cta" className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+                <a data-gsap href="#work" className="btn-editorial btn-editorial-accent !rounded-full">
+                  Ver lo que he construido
+                  <ArrowDownRight className="w-4 h-4" aria-hidden="true" />
+                </a>
+                <a data-gsap href="#contact" className="btn-editorial-text">
+                  Cuéntame tu proyecto
+                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-          className="flex flex-col sm:flex-row gap-4 justify-center"
-        >
-          <a 
-            href="#portfolio" 
-            className="group inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#00d48e] to-[#00b570] text-[#0f1117] font-semibold hover:shadow-lg hover:shadow-[#00d48e]/40 transition-all focus:outline-none focus:ring-2 focus:ring-[#00d48e] focus:ring-offset-2 focus:ring-offset-[#0f1117]"
-          >
-            Ver Portafolio
-            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
-          </a>
-          <a 
-            href="#about" 
-            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full border border-[#00d48e]/30 bg-[#00d48e]/5 text-white font-semibold hover:bg-[#00d48e]/15 hover:border-[#00d48e]/60 transition-all focus:outline-none focus:ring-2 focus:ring-[#00d48e] focus:ring-offset-2 focus:ring-offset-[#0f1117]"
-          >
-            Conocer más
-          </a>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1 }}
-          className="mt-16 flex flex-col items-center gap-2"
-          aria-hidden="true"
-        >
-          <div className="w-6 h-10 border border-[#00d48e]/30 rounded-full flex items-start justify-center p-2">
-            <motion.div
-              animate={{ y: [0, 6, 0] }}
-              transition={{ duration: 2, repeat: Infinity }}
-              className="w-1 h-1.5 bg-[#00d48e] rounded-full"
-            />
+            <dl className="lg:col-span-5 grid grid-cols-2 gap-3" aria-label="En cifras">
+              {stats.map((s) => (
+                <div key={s.label} data-gsap data-hero="stat" className="card p-4 md:p-5">
+                  <dt className="sr-only">{s.label}</dt>
+                  <dd>
+                    <span className="sr-only">
+                      {s.prefix}
+                      {s.value} {s.unit}
+                    </span>
+                    <p className="text-3xl md:text-4xl font-semibold tracking-[-0.04em] tabular-nums" aria-hidden="true">
+                      {s.prefix}
+                      <span data-count={s.value}>{s.value}</span>
+                      <span className="text-signal text-lg md:text-xl ml-1 font-medium">{s.unit}</span>
+                    </p>
+                    <p className="mt-1.5 font-mono text-[11px] leading-snug text-soft" aria-hidden="true">
+                      {s.label}
+                    </p>
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
-          <span className="text-xs text-[#a0a8b8] uppercase tracking-widest">Scroll</span>
-        </motion.div>
-      </div>
+        </div>
+      </HeroMotion>
     </section>
   );
 }
